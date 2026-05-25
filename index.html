@@ -2,6 +2,8 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Birthday Game PRO 🎮</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -20,44 +22,61 @@ body {
   position: fixed;
   top: 0;
   width: 100%;
-  background: rgba(0,0,0,0.8);
-  padding: 10px;
+  background: rgba(0,0,0,0.9);
+  padding: 8px;
   display: flex;
-  justify-content: space-around;
+  flex-direction: column;
+  gap: 5px;
   font-size: 10px;
 }
 
+/* CONTAINER */
 .container {
   margin-top: 120px;
+  padding: 20px;
 }
 
+/* TEXTOS */
+h1 { font-size: 22px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+
+/* BOTÕES */
 button {
-  padding: 12px;
+  padding: 15px;
+  width: 90%;
+  max-width: 300px;
   background: #00ffcc;
   border: none;
   cursor: pointer;
   margin-top: 20px;
+  font-size: 10px;
   transition: 0.3s;
 }
 
 button:hover {
   background: #00ccaa;
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
-.hidden { display: none; }
+/* INPUT */
+input {
+  padding: 12px;
+  width: 90%;
+  max-width: 300px;
+  margin-top: 20px;
+  font-size: 12px;
+}
 
+/* VIDA */
 .life {
   color: red;
 }
 
-#video {
-  width: 80%;
-  margin-top: 20px;
-}
-
+/* XP */
 #xpBar {
-  width: 80%;
+  width: 90%;
+  max-width: 400px;
   height: 15px;
   background: #333;
   margin: 20px auto;
@@ -67,6 +86,32 @@ button:hover {
   height: 100%;
   width: 0%;
   background: #00ffcc;
+}
+
+/* VIDEO */
+#video {
+  width: 95%;
+  max-width: 500px;
+  height: 300px;
+  margin-top: 20px;
+}
+
+/* ESCONDER */
+.hidden { display: none; }
+
+/* DESKTOP */
+@media (min-width: 768px) {
+  .hud {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+
+  button {
+    width: auto;
+  }
 }
 </style>
 </head>
@@ -127,9 +172,10 @@ button:hover {
     <h2>🏆 LEVEL COMPLETED</h2>
     <h3 id="ranking"></h3>
 
-    <iframe id="video" height="315"
-      src="https://youtube.com/shorts/Rt-vgK_KiyM?si=2t248K_PXFuoLMj-"
-      frameborder="0" allowfullscreen>
+    <iframe id="video"
+      src="https://www.youtube.com/embed/5dsGWM5XGdg"
+      frameborder="0"
+      allowfullscreen>
     </iframe>
   </div>
 
@@ -176,10 +222,9 @@ function resposta(correto){
   }
 }
 
-// DATA + LEVEL UP
+// VERIFICAR DATA (CORRIGIDO)
 function verificar(){
   let hoje = new Date();
-
   let valor = document.getElementById("data").value;
 
   if(!valor){
@@ -187,7 +232,6 @@ function verificar(){
     return;
   }
 
-  // Divide a data: yyyy-mm-dd
   let partes = valor.split("-");
   let ano = parseInt(partes[0]);
   let mes = parseInt(partes[1]);
@@ -215,6 +259,17 @@ function verificar(){
     document.getElementById("mensagem").innerHTML =
       "😢 Hoje não é seu aniversário... mas você é brabo!";
   }
+}
+
+// XP
+function animarXP(){
+  let xp = 0;
+  let interval = setInterval(() => {
+    xp += 2;
+    document.getElementById("xpFill").style.width = xp + "%";
+
+    if(xp >= 100) clearInterval(interval);
+  }, 20);
 }
 
 // FINAL
