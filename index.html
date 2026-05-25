@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Game PRO 🎮</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle, #0f0c29, #1a1a40);
+  color: white;
+  font-family: 'Press Start 2P', cursive;
+  text-align: center;
+}
+
+/* HUD */
+.hud {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(0,0,0,0.8);
+  padding: 10px;
+  display: flex;
+  justify-content: space-around;
+  font-size: 10px;
+}
+
+.container {
+  margin-top: 120px;
+}
+
+button {
+  padding: 12px;
+  background: #00ffcc;
+  border: none;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #00ccaa;
+  transform: scale(1.1);
+}
+
+.hidden { display: none; }
+
+.life {
+  color: red;
+}
+
+#video {
+  width: 80%;
+  margin-top: 20px;
+}
+
+#xpBar {
+  width: 80%;
+  height: 15px;
+  background: #333;
+  margin: 20px auto;
+}
+
+#xpFill {
+  height: 100%;
+  width: 0%;
+  background: #00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hud">
+  <div>🎮 Player: <span id="playerHUD">---</span></div>
+  <div>⭐ Level: <span id="level">1</span></div>
+  <div class="life">❤️ <span id="vidas">3</span></div>
+</div>
+
+<div class="container">
+
+  <!-- START -->
+  <div id="tela1">
+    <h1>🎮 BIRTHDAY QUEST</h1>
+    <button onclick="startGame()">Start</button>
+  </div>
+
+  <!-- NOME -->
+  <div id="tela2" class="hidden">
+    <h2>Digite seu nickname</h2>
+    <input type="text" id="nome">
+    <br>
+    <button onclick="saveName()">Continuar</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="tela3" class="hidden">
+    <h2>🧠 Qual é o melhor console?</h2>
+    <button onclick="resposta(false)">Playstation</button><br>
+    <button onclick="resposta(true)">PC Gamer</button><br>
+    <button onclick="resposta(false)">Xbox</button>
+  </div>
+
+  <!-- DATA -->
+  <div id="tela4" class="hidden">
+    <h2>📅 Data de spawn do player?</h2>
+    <input type="date" id="data">
+    <br>
+    <button onclick="verificar()">Verificar</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="tela5" class="hidden">
+    <h2 id="mensagem"></h2>
+
+    <div id="xpBar">
+      <div id="xpFill"></div>
+    </div>
+
+    <button onclick="final()">Abrir recompensa 🎁</button>
+  </div>
+
+  <!-- FINAL -->
+  <div id="tela6" class="hidden">
+    <h2>🏆 LEVEL COMPLETED</h2>
+    <h3 id="ranking"></h3>
+
+    <iframe id="video" height="315"
+      src="https://youtube.com/shorts/Rt-vgK_KiyM?si=2t248K_PXFuoLMj-"
+      frameborder="0" allowfullscreen>
+    </iframe>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+let nome = localStorage.getItem("player") || "";
+let vidas = 3;
+let level = 1;
+
+// START
+function startGame(){
+  document.getElementById("tela1").classList.add("hidden");
+  document.getElementById("tela2").classList.remove("hidden");
+}
+
+// SALVAR NOME
+function saveName(){
+  nome = document.getElementById("nome").value || "Player";
+  localStorage.setItem("player", nome);
+
+  document.getElementById("playerHUD").innerText = nome;
+
+  document.getElementById("tela2").classList.add("hidden");
+  document.getElementById("tela3").classList.remove("hidden");
+}
+
+// QUIZ
+function resposta(correto){
+  if(correto){
+    level++;
+    updateHUD();
+    nextTela(3,4);
+  } else {
+    vidas--;
+    updateHUD();
+
+    if(vidas <= 0){
+      alert("💀 GAME OVER");
+      location.reload();
+    }
+  }
+}
+
+// DATA + LEVEL UP
+function verificar(){
+  let hoje = new Date();
+
+  let valor = document.getElementById("data").value;
+
+  if(!valor){
+    alert("Escolha uma data!");
+    return;
+  }
+
+  // Divide a data: yyyy-mm-dd
+  let partes = valor.split("-");
+  let ano = parseInt(partes[0]);
+  let mes = parseInt(partes[1]);
+  let dia = parseInt(partes[2]);
+
+  let idade = hoje.getFullYear() - ano;
+
+  document.getElementById("tela4").classList.add("hidden");
+  document.getElementById("tela5").classList.remove("hidden");
+
+  if(dia === hoje.getDate() && mes === (hoje.getMonth() + 1)){
+
+    level++;
+    updateHUD();
+
+    document.getElementById("mensagem").innerHTML =
+      "🎉 LEVEL UP! 🎮<br>" +
+      nome + " alcançou o nível " + idade + "!";
+
+    confetti({ particleCount: 200, spread: 120 });
+
+    animarXP();
+
+  } else {
+    document.getElementById("mensagem").innerHTML =
+      "😢 Hoje não é seu aniversário... mas você é brabo!";
+  }
+}
+
+// FINAL
+function final(){
+  let rank = "";
+
+  if(level >= 3) rank = "🏆 LENDÁRIO";
+  else if(level == 2) rank = "🔥 PRO PLAYER";
+  else rank = "🙂 INICIANTE";
+
+  document.getElementById("ranking").innerText =
+    nome + " | Rank: " + rank;
+
+  nextTela(5,6);
+}
+
+// UTILS
+function nextTela(atual, prox){
+  document.getElementById("tela" + atual).classList.add("hidden");
+  document.getElementById("tela" + prox).classList.remove("hidden");
+}
+
+function updateHUD(){
+  document.getElementById("vidas").innerText = vidas;
+  document.getElementById("level").innerText = level;
+}
+</script>
+
+</body>
+</html>
